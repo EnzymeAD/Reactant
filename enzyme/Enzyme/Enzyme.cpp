@@ -87,9 +87,12 @@
 #include "llvm/Transforms/Utils/BasicBlockUtils.h"
 #include "llvm/Transforms/Utils/Cloning.h"
 
+#include "ThrustRewrite.h"
+
 #include "llvm/ADT/SCCIterator.h"
 #include "llvm/Analysis/CallGraph.h"
 #include "llvm/IR/InstIterator.h"
+#include "llvm/Transforms/IPO/GlobalDCE.h"
 #include "llvm/Transforms/IPO/GlobalOpt.h"
 
 #include "llvm/Bitcode/BitcodeWriter.h"
@@ -964,6 +967,11 @@ public:
       }
     }
 
+    if (ReactantBackend.getValue() != "cuda" &&
+        ReactantBackend.getValue() != "rocm") {
+      rewriteThrustForNonGpuBackends(M);
+    }
+
     {
       PassBuilder PB(M.getContext());
       LoopAnalysisManager LAM;
@@ -1009,6 +1017,7 @@ public:
       }
 
       GlobalOptPass().run(M, MAM);
+      GlobalDCEPass().run(M, MAM);
     }
 
     // Hand the module over as bitcode. It crosses this boundary as bytes either
