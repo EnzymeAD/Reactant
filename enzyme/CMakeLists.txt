@@ -226,7 +226,7 @@ set(UPSTREAM_ENZYME_BUILD_DIR "")
 FetchContent_Declare(
   upstream_enzyme
   GIT_REPOSITORY https://github.com/EnzymeAD/Enzyme.git
-  GIT_TAG 4433004499bb2a38076f5a4608ffa3012efc19a5
+  GIT_TAG c942ff6569864058fca2b4fc3123eafb119a3497
   SOURCE_SUBDIR enzyme
 )
 
