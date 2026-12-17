@@ -1,10 +1,13 @@
-# Public read-only cache
-common:public_cache --remote_cache="https://storage.googleapis.com/enzyme-presubmit-bazel-cache/" --remote_upload_local_results=false
+# Public read-only cache. GCS expires objects by age without tracking AC->CAS
+# references, so enable in-build action rewinding to regenerate evicted remote
+# inputs in place instead of aborting or livelocking on parallel evictions.
+common:public_cache --remote_cache="https://storage.googleapis.com/enzyme-presubmit-bazel-cache/" --remote_upload_local_results=false --rewind_lost_inputs
 
 # Cache pushes are limited to Enzyme's CI system.
 common:public_cache_push --config=public_cache --remote_upload_local_results=true --google_default_credentials
 
-common --noenable_bzlmod
+common --noenable_bzlmod --enable_workspace
+common --incompatible_disallow_empty_glob=false
 common --repo_env=USE_PYWRAP_RULES=True
 
 build --announce_rc
